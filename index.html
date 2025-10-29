@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kaylee's Design Profile — PDF Viewer</title>
+  <style>
+    :root{
+      --accent:#5a67d8;
+      --bg:#f7fafc;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --radius:12px;
+      --shadow: 0 6px 18px rgba(15,23,42,0.08);
+      --gap:14px;
+    }
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+    body{background:linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);display:flex;align-items:stretch;justify-content:center;padding:28px;}
+    .container{width:100%;max-width:1100px;border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:70vh;}
+    header{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #eef2ff;background:linear-gradient(90deg, rgba(90,103,216,0.06), transparent);}
+    .title{display:flex;flex-direction:column;}
+    .title h1{margin:0;font-size:1.05rem;}
+    .title p{margin:0;color:var(--muted);font-size:0.9rem;}
+    .controls{display:flex;gap:10px;align-items:center;}
+    button, a.control{
+      appearance:none;border:0;background:var(--accent);color:#fff;padding:8px 12px;border-radius:10px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+      box-shadow: 0 4px 8px rgba(90,103,216,0.12);
+    }
+    button.secondary{background:#eef2ff;color:#1f2937;font-weight:600;border:1px solid rgba(90,103,216,0.08);}
+    main{flex:1;display:flex;min-height:0} /* allow children to shrink */
+    .viewer{
+      flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:14px;gap:10px;
+    }
+    .frameWrap{flex:1;border-radius:10px;overflow:hidden;background:linear-gradient(180deg, #fff, #fafafa);display:flex;align-items:center;justify-content:center;border:1px solid #eef2ff;}
+    iframe.pdfFrame{width:100%;height:100%;min-height:480px;border:0;}
+    .bottomBar{padding:12px 16px;border-top:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;}
+    .meta{color:var(--muted);font-size:0.9rem;}
+    .small{font-size:0.85rem;color:#374151;}
+    @media (max-width:720px){
+      header{flex-direction:column;align-items:stretch;gap:10px;}
+      .controls{justify-content:space-between;}
+      .frameWrap{min-height:360px;}
+      body{padding:14px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <header>
+      <div class="title">
+        <h1>Kaylee's Design Profile</h1>
+        <p class="small">Embedded PDF viewer — preview, download, or print</p>
+      </div>
+
+      <div class="controls" aria-hidden="false">
+        <!-- These controls are wired below via JS -->
+        <button id="openNew" title="Open PDF in new tab">Open in new tab</button>
+        <button id="printBtn" class="secondary" title="Print PDF">Print</button>
+        <a id="downloadLink" class="control" href="#" download>Download PDF</a>
+      </div>
+    </header>
+
+    <main>
+      <div class="viewer">
+        <div class="frameWrap" id="frameWrap">
+          <!-- iframe that will show the PDF -->
+          <iframe id="pdfFrame" class="pdfFrame" src="" title="Kaylee's design profile PDF"></iframe>
+        </div>
+      </div>
+    </main>
+
+    <div class="bottomBar">
+      <div class="meta">If the PDF does not display, click <a id="fallback" href="#" target="_blank">this link</a> to open or download it.</div>
+      <div class="meta small">Tip: Save this folder on your server or upload both files to any static host (Netlify, GitHub Pages, S3, etc.) for HTTPS sharing.</div>
+    </div>
+  </div>
+
+  <script>
+    // === CONFIG ===
+    // If you keep the original file name with spaces use the encoded path below.
+    // If you rename the PDF, change pdfPath to the new filename (e.g. "kaylee-profile.pdf").
+    const pdfPath = 'Kaylees%20design%20profile3.pdf';
+
+    // === DOM refs ===
+    const iframe = document.getElementById('pdfFrame');
+    const openNew = document.getElementById('openNew');
+    const printBtn = document.getElementById('printBtn');
+    const downloadLink = document.getElementById('downloadLink');
+    const fallback = document.getElementById('fallback');
+
+    // Set iframe src and download href
+    iframe.src = pdfPath;
+    downloadLink.href = pdfPath;
+    fallback.href = pdfPath;
+    downloadLink.setAttribute('download', '');
+
+    // Open in new tab
+    openNew.addEventListener('click', () => {
+      window.open(pdfPath, '_blank');
+    });
+
+    // Print: attempt to call print on the iframe's contentWindow.
+    // Some browsers/security settings may block printing a PDF embedded this way.
+    printBtn.addEventListener('click', () => {
+      try{
+        // For most browsers with embedded PDFs this works:
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }catch(e){
+        // Fallback: open in new tab where the user can print manually
+        window.open(pdfPath, '_blank');
+      }
+    });
+
+    // Accessibility / fallback: if iframe can't load, users can use the link.
+    iframe.addEventListener('error', () => {
+      document.getElementById('frameWrap').innerHTML = '<div style="padding:28px;text-align:center;color:#6b7280">Preview not available — <a href="'+pdfPath+'" target="_blank">open or download the PDF</a></div>';
+    });
+  </script>
+</body>
+</html>
